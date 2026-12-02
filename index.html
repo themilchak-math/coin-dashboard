@@ -28,6 +28,10 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 .fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+input{font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#bud{width:9em}.pri{background:var(--demo);border-color:var(--demo);color:#121722;font-weight:600}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.msg{font-size:14px;margin:8px 0 0}
 @media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -36,6 +40,17 @@ th:first-child,td:first-child{text-align:left}
   <p class="sub" id="meta">불러오는 중…</p>
   <div class="bar"><button id="rf">지금 시세로 새로고침</button><span class="sub" id="auto">30초마다 자동 갱신</span></div>
   <div class="cards" id="cards"></div>
+</section>
+<section class="band">
+  <h2>운용 금액 바꾸기 (바이낸스 데모)</h2>
+  <p class="note" id="budnow">불러오는 중…</p>
+  <div class="bar"><input id="bud" type="number" inputmode="numeric" min="100" max="4500" step="10" aria-label="운용 금액 USDT"><span class="sub">USDT</span><button class="pri" id="budsave">저장</button></div>
+  <p class="note">100~4,500 USDT · 코인 10개에 똑같이 나눔 · BTC 공매도는 코인당 50 USDT 이상(500 USDT 이상)일 때 가능 · PC가 매시 5분에 가져가 반영(이미 잡은 포지션은 그대로, 새로 들어가는 것부터 새 금액)</p>
+  <p class="msg" id="budmsg"></p>
+  <details id="tokbox"><summary>이 기기 연결 (처음 한 번만)</summary>
+    <p class="note">저장하려면 이 기기에 GitHub 토큰을 한 번 넣어야 합니다. PC의 github_config.txt에 넣은 토큰과 같은 것(이 저장소만 쓰기 가능)을 붙여넣으세요. 토큰은 이 기기 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다(GitHub 제외).</p>
+    <div class="bar"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 토큰" style="flex:1"><button id="toksave">이 기기에 저장</button><button id="tokdel">연결 해제</button></div>
+  </details>
 </section>
 <section class="band">
   <h2>바이낸스 데모 계좌 (실제 주문 · 가짜 돈)</h2>
@@ -117,8 +132,50 @@ function draw(pbn,pul,puh){
   svg.innerHTML=g;
 }
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+// ---- 운용 금액 설정 (settings.json, GitHub Contents API) ----
+const OWNER=location.hostname.split('.')[0], REPO=location.pathname.split('/').filter(Boolean)[0]||'coin-dashboard';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/settings.json`;
+const TK='coinbot_gh_token';
+const getTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
+let want=null;
+function showBud(){
+  const applied=S&&S.demo?S.demo.budget_usdt:null;
+  const parts=[];
+  if(applied!=null)parts.push(`지금 적용 중: ${applied.toLocaleString('ko-KR')} USDT (코인당 ${(applied/10).toFixed(0)})`);
+  if(want!=null&&want!==applied)parts.push(`변경 요청: ${want.toLocaleString('ko-KR')} USDT → 다음 정각 5분에 반영`);
+  $('budnow').textContent=parts.join(' · ')||'아직 데모 계좌 기록이 없습니다.';
+  if(document.activeElement!==$('bud')&&!$('bud').value)$('bud').value=want??applied??'';
+  $('tokbox').open=!getTok();
+}
+async function loadWant(){
+  try{const r=await fetch('settings.json?t='+Date.now(),{cache:'no-store'});if(r.ok)want=(await r.json()).budget_usdt}catch(e){}
+  showBud();
+}
+$('toksave').addEventListener('click',()=>{const v=$('tok').value.trim();if(!v){$('budmsg').textContent='토큰을 붙여넣어 주세요.';return}
+  try{localStorage.setItem(TK,v)}catch(e){$('budmsg').textContent='이 브라우저는 저장을 막고 있어요.';return}
+  $('tok').value='';$('budmsg').textContent='이 기기에 저장했습니다. 이제 금액을 저장할 수 있어요.';showBud()});
+$('tokdel').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){};$('budmsg').textContent='이 기기에서 토큰을 지웠습니다.';showBud()});
+$('budsave').addEventListener('click',async()=>{
+  const m=$('budmsg'),b=Number($('bud').value);
+  if(!(b>=100&&b<=4500)){m.textContent='100~4,500 사이로 넣어 주세요.';return}
+  const tok=getTok();if(!tok){m.textContent='먼저 아래 "이 기기 연결"에서 토큰을 저장해 주세요.';$('tokbox').open=true;return}
+  const h={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  m.textContent='저장 중…';$('budsave').disabled=true;
+  try{
+    let sha;const g=await fetch(API+'?t='+Date.now(),{headers:h,cache:'no-store'});
+    if(g.status===401){throw new Error('토큰이 맞지 않아요(401). 다시 연결해 주세요.')}
+    if(g.ok)sha=(await g.json()).sha;
+    const now=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,16);
+    const body=JSON.stringify({budget_usdt:b,updated:now},null,1);
+    const content=btoa(String.fromCharCode(...new TextEncoder().encode(body)));
+    const p=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:`budget ${b} USDT`,content,...(sha?{sha}:{})})});
+    if(!p.ok)throw new Error(p.status===401||p.status===403?'토큰 권한이 없어요('+p.status+').':'GitHub 오류 '+p.status);
+    want=b;m.textContent=`저장했습니다: ${b.toLocaleString('ko-KR')} USDT. PC가 다음 정각 5분에 가져가 반영합니다.`;showBud();
+  }catch(e){m.textContent='저장 실패: '+e.message}
+  finally{$('budsave').disabled=false}
+});
 $('rf').addEventListener('click',load);
-load();setInterval(load,30000);
+load().then(loadWant);setInterval(()=>load().then(showBud),30000);
 }
 </script>
 </body></html>
