@@ -72,19 +72,25 @@ const sg=(n,d=0)=>(n>=0?'+':'')+n.toLocaleString('ko-KR',{minimumFractionDigits:
 const col=n=>n>0?'var(--pos)':n<0?'var(--neg)':'var(--mute)';
 const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash']};
 const val=(s,px)=>s.pos===1?s.ec*px/s.ep:s.pos===-1?Math.max(s.ec*(2-px/s.ep),0):s.cash;
-let S=null;
+let S=null,LU=null,LB=null,LT=null,busy=false;
+async function getJ(u,n=3){for(let i=0;;i++){const r=await fetch(u);if(r.ok)return r.json();if(i>=n-1||(r.status!==429&&r.status<500))throw new Error(r.status);await new Promise(z=>setTimeout(z,1200*(i+1)))}}
 
 async function load(){
   const meta=$('meta');
+  if(busy)return; busy=true;
   try{
     S=await (await fetch('status.json?t='+Date.now(),{cache:'no-store'})).json();
     const coins=Object.keys(S.paper.books.bn);
-    const up=await (await fetch('https://api.upbit.com/v1/ticker?markets='+['USDT',...coins].map(c=>'KRW-'+c).join(','))).json();
-    const upx={};up.forEach(t=>upx[t.market.slice(4)]=t.trade_price);
-    const bn=await (await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(coins.map(c=>c+'USDT'))))).json();
-    const bpx={};bn.forEach(t=>bpx[t.symbol.replace('USDT','')]=parseFloat(t.price));
-    render(coins,upx,bpx,new Date(Math.max(...up.map(x=>x.timestamp))));
+    const [up,bn]=await Promise.all([
+      getJ('https://api.upbit.com/v1/ticker?markets='+['USDT',...coins].map(c=>'KRW-'+c).join(',')).catch(()=>null),
+      getJ('https://data-api.binance.vision/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(coins.map(c=>c+'USDT')))).catch(()=>null)]);
+    if(up){LU={};up.forEach(t=>LU[t.market.slice(4)]=t.trade_price);LT=new Date(Math.max(...up.map(x=>x.timestamp)))}
+    if(bn){LB={};bn.forEach(t=>LB[t.symbol.replace('USDT','')]=parseFloat(t.price));if(!up)LT=new Date()}
+    if(!LU||!LB) throw new Error('no prices');
+    render(coins,LU,LB,LT);
+    if(!up||!bn)meta.textContent+=' · 일부 시세는 직전 값(거래소가 잠깐 요청을 막음)';
   }catch(e){meta.textContent='시세나 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'}
+  finally{busy=false}
 }
 
 function render(coins,upx,bpx,t){
