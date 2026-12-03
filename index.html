@@ -103,7 +103,7 @@ async function load(){
     if(!LU||!LB) throw new Error('no prices');
     render(coins,LU,LB,LT);
     if(!up||!bn)meta.textContent+=' · 일부 시세는 직전 값(거래소가 잠깐 요청을 막음)';
-  }catch(e){meta.textContent='시세나 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'}
+  }catch(e){meta.textContent='시세나 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도합니다…';if(!S||!LU)setTimeout(load,4000)}
   finally{busy=false}
 }
 
