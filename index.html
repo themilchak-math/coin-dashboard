@@ -16,7 +16,9 @@ h2{font-size:19px;margin:0 0 10px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 button{font:inherit;font-size:15px;padding:9px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
-.card{background:var(--panel);border-radius:12px;padding:14px;border-top:3px solid var(--c)}
+.card{background:var(--panel);border-radius:12px;padding:14px;border-top:3px solid var(--c);position:relative}
+.exp{position:absolute;top:12px;right:12px;text-align:right;font-size:12px;color:var(--mute);line-height:1.3}.exp b{display:block;font-size:15px;font-family:"IBM Plex Mono",monospace}
+.card .k{padding-right:78px}
 .card .k{font-size:13px;color:var(--mute)}.card .v{font-size:clamp(20px,2.6vw,26px);font-weight:700}.card .d{font-size:15px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
 .short{background:color-mix(in srgb,var(--bn) 15%,transparent);color:var(--bn)}
@@ -72,6 +74,15 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const sg=(n,d=0)=>(n>=0?'+':'')+n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const col=n=>n>0?'var(--pos)':n<0?'var(--neg)':'var(--mute)';
 const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash']};
+// 이번 달 수익률: 이번 달 1일(오전 9시 판단) 기준 → 지금. 기준값 = 지난달 마지막 일별 기록, 이번 달에 시작했으면 시작 금액
+function monthBase(k){
+  const P=S.paper, ym=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7);
+  if(String(P.start_date).slice(0,7)===ym) return P.start_krw;
+  const prev=(P.daily||[]).filter(r=>r.d<ym+'-01');
+  const last=prev[prev.length-1];
+  if(!last) return P.start_krw;
+  return last[k]??last.bn;   // 개선형처럼 지난달 기록이 없으면 출발 원본(양방향) 값
+}
 const val=(s,px)=>s.pos===1?s.ec*px/s.ep:s.pos===-1?Math.max(s.ec*(2-px/s.ep),0):s.cash;
 let S=null,LU=null,LB=null,LT=null,busy=false;
 async function getJ(u,n=3){for(let i=0;;i++){const r=await fetch(u);if(r.ok)return r.json();if(i>=n-1||(r.status!==429&&r.status<500))throw new Error(r.status);await new Promise(z=>setTimeout(z,1200*(i+1)))}}
@@ -109,10 +120,11 @@ function render(coins,upx,bpx,t){
     const pnl=(D.realized_usdt||0)+un; demo={pnl,pct:pnl/D.budget_usdt*100,rows,un};
   }
   const cards=[];
-  if(demo)cards.push(['바이낸스 데모 (실주문)','var(--demo)',`${sg(demo.pnl,2)} USDT`,`≈ ${sg(Math.round(demo.pnl*krw))}원 (${sg(demo.pct,2)}%)`,demo.pnl]);
-  for(const [k,v,c] of [['가상 · 바이낸스 양방향',pbn,'var(--bn)'],...(pbe!=null?[['가상 · 개선형 E (매달 재조정+BTC 방향)',pbe,'var(--be)']]:[]),['가상 · 업비트 매수만',pul,'var(--up)'],['가상 · 업비트 들고 있기',puh,'var(--hold)']])
-    cards.push([k,c,won(v),`${sg(Math.round(v-start))}원 (${sg((v/start-1)*100,2)}%)`,v-start]);
-  $('cards').innerHTML=cards.map(([k,c,v,d,n])=>`<div class="card" style="--c:${c}"><div class="k">${esc(k)}</div><div class="v num">${esc(v)}</div><div class="d num" style="color:${col(n)}">${esc(d)}</div></div>`).join('');
+  if(demo)cards.push(['바이낸스 데모 (실주문)','var(--demo)',`${sg(demo.pnl,2)} USDT`,`≈ ${sg(Math.round(demo.pnl*krw))}원 (${sg(demo.pct,2)}%)`,demo.pnl,(demo.pnl-(S.demo.month_base_usdt||0))/S.demo.budget_usdt*100]);
+  for(const [k,v,c,e] of [['가상 · 바이낸스 양방향',pbn,'var(--bn)',pbn/monthBase('bn')*100-100],...(pbe!=null?[['가상 · 개선형 E (매달 재조정+BTC 방향)',pbe,'var(--be)',pbe/monthBase('bn_e')*100-100]]:[]),['가상 · 업비트 매수만',pul,'var(--up)',pul/monthBase('up_long')*100-100],['가상 · 업비트 들고 있기',puh,'var(--hold)',puh/monthBase('up_hold')*100-100]])
+    cards.push([k,c,won(v),`${sg(Math.round(v-start))}원 (${sg((v/start-1)*100,2)}%)`,v-start,e]);
+  const mlabel=`이번 달(${Number(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,7))}/1~)`;
+  $('cards').innerHTML=cards.map(([k,c,v,d,n,e])=>`<div class="card" style="--c:${c}"><div class="exp">${mlabel}<b style="color:${col(e)}">${esc(sg(e,2))}%</b></div><div class="k">${esc(k)}</div><div class="v num">${esc(v)}</div><div class="d num" style="color:${col(n)}">${esc(d)}</div></div>`).join('');
   $('head').textContent=demo?`데모 계좌 ${sg(demo.pct,2)}% · 가상 장부 ${sg((pbn/start-1)*100,2)}%`:`가상 장부 ${sg((pbn/start-1)*100,2)}%`;
   $('meta').textContent=`시세 기준 ${t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 포지션 기록 ${S.generated} · 가상매매 시작 ${P.start_date}`;
   if(demo){
