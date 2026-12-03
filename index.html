@@ -1,74 +1,165 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>코인 자동매매 실시간 현황 (업비트)</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CoinBot · 코인 자동매매 현황</title>
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="CoinBot"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0f1420">
+<meta name="apple-mobile-web-app-title" content="CoinBot"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f19">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1420);--panel:light-dark(#f4f6f9,#171e2e);--ink:light-dark(#121722,#e7ebf3);--mute:light-dark(#5d6677,#97a1b5);--line:light-dark(#e2e6ee,#263049);--demo:#f0b90b;--bn:#2563eb;--up:#16a34a;--hold:light-dark(#8a93a3,#7c8698);--be:#9333ea;--u5:#ea580c;--u3:#0d9488;--neg:#dc2626;--pos:#16a34a}
+:root{color-scheme:dark;--bg:#0b0f19;--panel:#131a28;--panel2:#182133;--ink:#eef1f7;--mute:#8d97ab;--faint:#5c667b;--line:#222c40;
+--gold:#f0b428;--demo:#f0b90b;--bn:#4f7cff;--up:#22c55e;--hold:#8a93a3;--be:#a855f7;--u5:#ff7a29;--u3:#14b8a6;--neg:#ff5c5c;--pos:#2fd47a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(16px,3vw,36px) max(4vw,14px);max-width:1180px;margin:0 auto}
-h1{font-size:clamp(22px,3.6vw,34px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
-h2{font-size:19px;margin:0 0 10px}
-.sub,.note{color:var(--mute);font-size:14px;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
 .num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-button{font:inherit;font-size:15px;padding:9px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
-.card{background:var(--panel);border-radius:12px;padding:14px;border-top:3px solid var(--c);position:relative}
-.exp{position:absolute;top:12px;right:12px;text-align:right;font-size:12px;color:var(--mute);line-height:1.3}.exp b{display:block;font-size:15px;font-family:"IBM Plex Mono",monospace}
-.card .k{padding-right:78px}
-.card .k{font-size:13px;color:var(--mute)}.card .v{font-size:clamp(20px,2.6vw,26px);font-weight:700}.card .d{font-size:15px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
-.short{background:color-mix(in srgb,var(--bn) 15%,transparent);color:var(--bn)}
-.long{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.mute{color:var(--mute)}
+/* 상단 */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.top img{width:30px;height:30px;border-radius:8px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 0 color-mix(in srgb,var(--pos) 60%,transparent);animation:pulse 2s infinite}
+.dot.off{background:var(--faint);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.rf{font:inherit;font-size:13px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+/* 히어로 */
+.hero{margin-top:18px;padding:22px;border-radius:20px;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--u5) 22%,transparent),transparent 55%),var(--panel);border:1px solid var(--line)}
+.eyebrow{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--u5) 18%,transparent);color:var(--u5)}
+.big{font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;line-height:1.1}
+.chg{font-size:17px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:color-mix(in srgb,var(--bg) 45%,transparent);border-radius:14px;padding:12px 14px}
+.stat .l{font-size:12px;color:var(--mute)}.stat .n{font-size:18px;font-weight:600;margin-top:2px}
+/* 섹션 */
+section{margin-top:26px}
+h2{font-size:16px;font-weight:600;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+h2 small{font-size:12px;font-weight:400;color:var(--mute)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+/* 장부 목록 */
+.books .row{display:grid;grid-template-columns:4px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.books .row:first-child{border-top:0}
+.bar4{width:4px;height:36px;border-radius:4px;background:var(--c)}
+.bname{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bname em{font-style:normal;font-size:12px;color:var(--mute);font-weight:400;margin-left:4px}
+.bsub{font-size:12px;color:var(--mute)}
+.bval{text-align:right}.bval .v{font-weight:600}.bval .p{font-size:13px}
+.bmon{text-align:right;min-width:72px}.bmon .l{font-size:11px;color:var(--mute)}.bmon .p{font-size:14px;font-weight:600}
+.group{font-size:12px;color:var(--faint);padding:10px 16px 0;letter-spacing:.02em}
+/* 코인 포지션 */
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px;margin-left:auto}
+.seg button{font:inherit;font-size:12px;border:0;background:none;color:var(--mute);padding:5px 12px;border-radius:99px;cursor:pointer;min-height:30px}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);font-weight:600}
+.coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.coin{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.coin .t{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.coin b{font-size:15px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.short{background:color-mix(in srgb,var(--bn) 20%,transparent);color:#8fb0ff}
+.long{background:color-mix(in srgb,var(--up) 20%,transparent);color:var(--pos)}
 .cash{background:color-mix(in srgb,var(--hold) 18%,transparent);color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
-td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+.coin .r{font-size:16px;font-weight:600;margin-top:8px}.coin .s{font-size:11px;color:var(--mute)}
+/* 차트 */
+.chartbox{padding:16px}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-bottom:10px}.legend i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+/* 데모 표 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+tr:last-child td{border-bottom:0}
 th:first-child,td:first-child{text-align:left}
-.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.note{font-size:13px;color:var(--mute);margin:10px 2px 0;line-height:1.6}
+details.box{padding:0 16px}details.box+details.box{margin-top:8px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg)}
+details .in{padding-bottom:16px}
+ul.rules{margin:0;padding-left:18px;font-size:13px;color:var(--mute);line-height:1.8}
 input{font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#bud{width:9em}.pri{background:var(--demo);border-color:var(--demo);color:#121722;font-weight:600}
-details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
-.msg{font-size:14px;margin:8px 0 0}
-@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+.btn{font:inherit;font-size:14px;padding:0 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.pri{background:var(--demo);border-color:var(--demo);color:#121722;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#bud{width:9em}
+.msg{font-size:13px;margin:8px 0 0}
+.demohead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 2px 10px}.demohead .n{font-size:24px;font-weight:700}.demohead .s{font-size:14px}
+footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
+@media(max-width:760px){.coins{grid-template-columns:repeat(2,minmax(0,1fr))}.coin{padding:10px 12px}.coin .r{margin-top:4px;font-size:15px}.stats{gap:8px}.stat{padding:10px}.stat .n{font-size:16px}.hero{padding:18px}
+ .books .row{grid-template-columns:4px minmax(0,1fr) auto;row-gap:2px}.bmon{grid-column:3;grid-row:1}.bval{grid-column:2/4;grid-row:2;text-align:left;display:flex;gap:10px;align-items:baseline}
+ .stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px;border-bottom:1px solid var(--line);gap:2px 10px}.stack td{border:0;padding:2px 0;text-align:left;display:flex;justify-content:space-between;gap:6px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px}.stack td:first-child{grid-column:1/3}.stack td:first-child::before{content:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<section class="band">
-  <h1 id="head">코인 자동매매 실시간 현황</h1>
-  <p class="sub" id="meta">불러오는 중…</p>
-  <div class="bar"><button id="rf">지금 시세로 새로고침</button><span class="sub" id="auto">30초마다 자동 갱신</span></div>
-  <div class="cards" id="cards"></div>
-</section>
-<section class="band" id="budsec" hidden>
-  <h2>운용 금액 바꾸기 (바이낸스 데모)</h2>
-  <p class="note" id="budnow">불러오는 중…</p>
-  <div class="bar"><input id="bud" type="number" inputmode="numeric" min="100" max="4500" step="10" aria-label="운용 금액 USDT"><span class="sub">USDT</span><button class="pri" id="budsave">저장</button></div>
-  <p class="note">100~4,500 USDT · 코인 10개에 똑같이 나눔 · 최소 주문 단위가 코인당 금액보다 크면 +30% 한도 안에서 최소 단위로 올려 주문 · PC가 매시 5분에 가져가 반영(이미 잡은 포지션은 그대로, 새로 들어가는 것부터 새 금액)</p>
-  <p class="msg" id="budmsg"></p>
-  <details id="tokbox"><summary>이 기기 연결 (처음 한 번만)</summary>
-    <p class="note">저장하려면 이 기기에 GitHub 토큰을 한 번 넣어야 합니다. PC의 github_config.txt에 넣은 토큰과 같은 것(이 저장소만 쓰기 가능)을 붙여넣으세요. 토큰은 이 기기 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다(GitHub 제외).</p>
-    <div class="bar"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 토큰" style="flex:1"><button id="toksave">이 기기에 저장</button><button id="tokdel">연결 해제</button></div>
-  </details>
-</section>
-<section class="band" id="demosec" hidden>
-  <h2>바이낸스 데모 계좌 (실제 주문 · 가짜 돈)</h2>
-  <table class="stack"><thead><tr><th>코인</th><th>포지션</th><th>수량</th><th>진입가</th><th>현재가</th><th>손익(USDT)</th><th>손익률</th><th>비상 손절까지</th></tr></thead><tbody id="demo"></tbody></table>
-  <p class="note" id="demonote"></p>
-</section>
-<section class="band">
-  <h2>가상매매 장부 추이 (일별)</h2>
-  <div class="legend"><span><i style="background:var(--u5)"></i>업비트 개선 50일</span><span><i style="background:var(--u3)"></i>업비트 개선 30일</span><span><i style="background:var(--bn)"></i>바이낸스 양방향(참고)</span><span><i style="background:var(--up)"></i>업비트 매수만</span><span><i style="background:var(--hold)"></i>업비트 들고 있기</span><span><i style="background:var(--be)"></i>바이낸스 개선형 E(참고)</span></div>
-  <div class="fig"><svg id="chart" role="img" aria-label="가상매매 일별 평가금액"></svg></div>
-  <p class="note"><b>업비트 개선형(주력)</b>: 일봉 50일선(또는 30일선) 위+상승이면 업비트 현물 매수, 아래+하락이면 코인빌리기로 빌려서 매도(공매도 1배) · 반대편으로 넘어가면 정리 · 매달 첫 판단 때 10개 코인 비중을 1/10로 다시 맞춤 · 알트코인은 BTC 추세와 같은 방향으로만(BTC가 반대로 돌면 정리) · 비상 손절 20% · 수수료 0.05% · 빌리기 비용 하루 0.03%+30일마다 재대여 0.25% 가정(실제 조건은 계정에서 확인 전) · <span id="uastart"></span></p>
-  <p class="note">참고 · 바이낸스 개선형 E: 같은 전략 + 매달 첫 판단 때 10개 코인 비중을 똑같이 다시 맞춤 + 알트코인은 BTC 추세와 같은 방향으로만 진입(BTC가 반대로 돌면 청산) · <span id="bestart"></span></p>
-  <p class="note">전략: 일봉 50일선 양방향 추세매매 · 매수=현물 / 공매도=선물 1배 · 비상 손절 20% · 시세: 업비트·바이낸스 공개 시세(브라우저에서 직접 조회)</p>
-</section>
+<header class="top"><div class="wrap">
+  <img src="apple-touch-icon.png" alt=""><span class="brand">CoinBot</span>
+  <div class="live"><span class="dot off" id="dot"></span><span id="ago">불러오는 중…</span><button class="rf" id="rf" aria-label="지금 시세로 새로고침">새로고침</button></div>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow"><span class="pill">주력</span><span id="hname">업비트 개선 50일</span></div>
+    <div class="big num" id="hval">-</div>
+    <div class="chg num" id="hchg">&nbsp;</div>
+    <div class="stats">
+      <div class="stat"><div class="l" id="mlab">이번 달</div><div class="n num" id="hmon">-</div></div>
+      <div class="stat"><div class="l">30일선 장부</div><div class="n num" id="h30">-</div></div>
+      <div class="stat"><div class="l">포지션</div><div class="n" id="hpos">-</div></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>장부 <small>각 50만원 출발 · 오른쪽은 이번 달 수익률</small></h2>
+    <div class="box books" id="books"></div>
+  </section>
+
+  <section>
+    <h2>코인별 포지션 <small id="cointitle"></small>
+      <span class="seg" role="group" aria-label="장부 선택"><button aria-pressed="true" data-b="ua50">50일</button><button aria-pressed="false" data-b="ua30">30일</button></span></h2>
+    <div class="coins" id="coins"></div>
+  </section>
+
+  <section>
+    <h2>평가금액 추이 <small>일별 · 점선 = 출발 50만원</small></h2>
+    <div class="box chartbox">
+      <div class="legend" id="legend"></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="장부별 일별 평가금액"></svg></div>
+    </div>
+  </section>
+
+  <section id="demosec" hidden>
+    <h2>바이낸스 데모 계좌 <small>실제 주문 · 가짜 돈</small></h2>
+    <div class="demohead" id="demohead"></div>
+    <div class="box"><table class="stack"><thead><tr><th>코인</th><th>수량</th><th>진입가</th><th>현재가</th><th>손익(USDT)</th><th>손익률</th><th>손절까지</th></tr></thead><tbody id="demo"></tbody></table></div>
+    <p class="note" id="demonote"></p>
+  </section>
+
+  <section>
+    <details class="box"><summary>전략 설명</summary><div class="in">
+      <ul class="rules">
+        <li><b style="color:var(--ink)">업비트 개선형(주력)</b>: 일봉 50일선(또는 30일선) 위+상승이면 현물 매수, 아래+하락이면 코인빌리기로 빌려 매도(공매도 1배), 반대편으로 넘어가면 정리</li>
+        <li>매달 첫 판단 때 10개 코인 비중을 1/10로 다시 맞춤</li>
+        <li>알트코인은 BTC 추세와 같은 방향으로만, BTC가 반대로 돌면 정리</li>
+        <li>비상 손절 20% (매시간 확인)</li>
+        <li>수수료 0.05% · 빌리기 비용 하루 0.03% + 30일마다 재대여 0.25% 가정 (실제 조건은 계정에서 확인 전)</li>
+        <li id="uastart"></li>
+        <li>참고 · 바이낸스 개선형 E: 같은 규칙을 바이낸스(선물 공매도)로 · <span id="bestart"></span></li>
+        <li>시세는 이 화면이 업비트·바이낸스 공개 시세를 직접 받아 계산 (30초마다)</li>
+      </ul>
+    </div></details>
+    <details class="box" id="budsec" hidden><summary>데모 계좌 운용 금액 바꾸기</summary><div class="in">
+      <p class="note" id="budnow" style="margin-top:0">불러오는 중…</p>
+      <div class="bar"><input id="bud" type="number" inputmode="numeric" min="100" max="4500" step="10" aria-label="운용 금액 USDT"><span class="mute">USDT</span><button class="btn pri" id="budsave">저장</button></div>
+      <p class="note">100~4,500 USDT · 코인 10개에 똑같이 나눔 · 봇이 매시 5분에 가져가 반영 (이미 잡은 포지션은 그대로, 새로 들어가는 것부터 새 금액)</p>
+      <p class="msg" id="budmsg"></p>
+      <details id="tokbox"><summary>이 기기 연결 (처음 한 번만)</summary>
+        <p class="note">저장하려면 이 기기에 GitHub 토큰을 한 번 넣어야 합니다. 토큰은 이 기기 브라우저에만 저장되고 GitHub 말고는 보내지지 않습니다.</p>
+        <div class="bar"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 토큰" style="flex:1"><button class="btn" id="toksave">이 기기에 저장</button><button class="btn" id="tokdel">연결 해제</button></div>
+      </details>
+    </div></details>
+  </section>
+  <footer id="meta">불러오는 중…</footer>
+</main>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -77,22 +168,29 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const sg=(n,d=0)=>(n>=0?'+':'')+n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const col=n=>n>0?'var(--pos)':n<0?'var(--neg)':'var(--mute)';
 const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash']};
-// 이번 달 수익률: 이번 달 1일(오전 9시 판단) 기준 → 지금. 기준값 = 지난달 마지막 일별 기록, 이번 달에 시작했으면 시작 금액
+const BOOKS=[ // [키, 이름, 설명, 색, 묶음]
+  ['ua50','업비트 개선 50일','주력 · 매수+공매도','var(--u5)','업비트'],
+  ['ua30','업비트 개선 30일','30일선으로 비교','var(--u3)','업비트'],
+  ['up_long','업비트 매수만','기존 방식','var(--up)','업비트'],
+  ['up_hold','그냥 들고 있기','비교 기준','var(--hold)','업비트'],
+  ['bn','바이낸스 양방향','참고','var(--bn)','참고'],
+  ['bn_e','바이낸스 개선형 E','참고','var(--be)','참고']];
+const kstYM=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7);
+// 이번 달 수익률: 이번 달 1일 기준 → 지금. 기준값 = 지난달 마지막 일별 기록, 이번 달에 시작했으면 시작 금액
 function monthBase(k){
-  const P=S.paper, ym=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7);
+  const P=S.paper, ym=kstYM();
   if(String(P.start_date).slice(0,7)===ym) return P.start_krw;
   if(k.startsWith('ua')&&String(P.ua_start).slice(0,7)===ym) return P.start_krw;
   const prev=(P.daily||[]).filter(r=>r.d<ym+'-01');
   const last=prev[prev.length-1];
   if(!last) return P.start_krw;
-  return last[k]??last.bn;   // 개선형처럼 지난달 기록이 없으면 출발 원본(양방향) 값
+  return last[k]??last.bn;
 }
 const val=(s,px)=>s.pos===1?s.ec*px/s.ep:s.pos===-1?Math.max(s.ec*(2-px/s.ep),0):s.cash;
-let S=null,LU=null,LB=null,LT=null,busy=false;
+let S=null,LU=null,LB=null,LT=null,busy=false,sel='ua50',cur=null;
 async function getJ(u,n=3){for(let i=0;;i++){const r=await fetch(u);if(r.ok)return r.json();if(i>=n-1||(r.status!==429&&r.status<500))throw new Error(r.status);await new Promise(z=>setTimeout(z,1200*(i+1)))}}
 
 async function load(){
-  const meta=$('meta');
   if(busy)return; busy=true;
   try{
     S=await (await fetch('status.json?t='+Date.now(),{cache:'no-store'})).json();
@@ -103,64 +201,90 @@ async function load(){
     if(up){LU={};up.forEach(t=>LU[t.market.slice(4)]=t.trade_price);LT=new Date(Math.max(...up.map(x=>x.timestamp)))}
     if(bn){LB={};bn.forEach(t=>LB[t.symbol.replace('USDT','')]=parseFloat(t.price));if(!up)LT=new Date()}
     if(!LU||!LB) throw new Error('no prices');
-    render(coins,LU,LB,LT);
-    if(!up||!bn)meta.textContent+=' · 일부 시세는 직전 값(거래소가 잠깐 요청을 막음)';
-  }catch(e){meta.textContent='시세나 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도합니다…';if(!S||!LU)setTimeout(load,4000)}
+    render(coins,LU,LB,LT,!up||!bn);
+  }catch(e){$('ago').textContent='연결 재시도 중…';$('dot').classList.add('off');if(!S||!LU)setTimeout(load,4000)}
   finally{busy=false}
 }
 
-function render(coins,upx,bpx,t){
-  const P=S.paper, B=P.books, start=P.start_krw;
-  const tot=(k,px)=>coins.reduce((a,c)=>a+val(B[k][c],px[c]),0);
-  const pbn=tot('bn',bpx), pul=tot('up_long',upx), puh=tot('up_hold',upx), pbe=B.bn_e?tot('bn_e',bpx):null, pa5=B.ua50?tot('ua50',upx):null, pa3=B.ua30?tot('ua30',upx):null;
+function render(coins,upx,bpx,t,partial){
+  const P=S.paper,B=P.books,start=P.start_krw;
+  const pxOf=k=>k.startsWith('bn')?bpx:upx;
+  const tot={};for(const [k] of BOOKS)if(B[k])tot[k]=coins.reduce((a,c)=>a+val(B[k][c],pxOf(k)[c]),0);
+  const mon=k=>tot[k]/monthBase(k)*100-100, all=k=>(tot[k]/start-1)*100;
+  const mm=Number(kstYM().slice(5,7));
+  // 히어로
+  const main=tot.ua50!=null?'ua50':'bn';
+  $('hname').textContent=BOOKS.find(b=>b[0]===main)[1]+' · 50만원 출발';
+  $('hval').textContent=won(tot[main]);
+  $('hchg').innerHTML=`<span style="color:${col(all(main))}">${esc(sg(Math.round(tot[main]-start)))}원 · ${esc(sg(all(main),2))}%</span>`;
+  $('mlab').textContent=`이번 달 (${mm}/1~)`;
+  $('hmon').innerHTML=`<span style="color:${col(mon(main))}">${esc(sg(mon(main),2))}%</span>`;
+  $('h30').innerHTML=tot.ua30!=null?`<span style="color:${col(all('ua30'))}">${esc(sg(all('ua30'),2))}%</span>`:'-';
+  const cnt={'1':0,'-1':0,'0':0};coins.forEach(c=>cnt[String(B[main][c].pos)]++);
+  $('hpos').innerHTML=[cnt['-1']&&`<span style="color:#8fb0ff">공매도 ${cnt['-1']}</span>`,cnt['1']&&`<span style="color:var(--pos)">매수 ${cnt['1']}</span>`,cnt['0']&&`<span class="mute">현금 ${cnt['0']}</span>`].filter(Boolean).join(' <span class="mute">·</span> ');
+  // 장부 목록
+  let html='',grp='';
+  for(const [k,name,desc,c,g] of BOOKS){if(tot[k]==null)continue;
+    if(g!==grp){grp=g;if(g==='참고')html+=`<div class="group">참고용 (바이낸스)</div>`}
+    html+=`<div class="row" style="--c:${c}"><span class="bar4"></span><div><div class="bname">${esc(name)}</div><div class="bsub">${esc(desc)}</div></div>`+
+      `<div class="bval"><div class="v num">${esc(won(tot[k]))}</div><div class="p num" style="color:${col(all(k))}">${esc(sg(all(k),2))}%</div></div>`+
+      `<div class="bmon"><div class="l">${mm}월</div><div class="p num" style="color:${col(mon(k))}">${esc(sg(mon(k),2))}%</div></div></div>`}
+  $('books').innerHTML=html;
+  // 코인별
+  cur={coins,upx};drawCoins();
+  // 데모
   const krw=upx.USDT||1400;
-  let demo=null;
   if(S.demo){
-    const D=S.demo; let un=0; const rows=[];
+    const D=S.demo;let un=0;const rows=[];
     for(const c of coins){const d=D.coins[c]||{pos:0};const px=bpx[c];
       const pnl=d.pos&&d.entry?(px-d.entry)*d.qty*d.pos:0;un+=pnl;
-      const cost=d.entry*d.qty; const stop=d.pos===-1?(d.entry*1.2/px-1)*100:d.pos===1?(d.entry*0.8/px-1)*100:null;
-      rows.push({c,d,px,pnl,pct:cost?pnl/cost*100:0,stop});}
-    const pnl=(D.realized_usdt||0)+un; demo={pnl,pct:pnl/D.budget_usdt*100,rows,un};
+      const cost=d.entry*d.qty;const stop=d.pos===-1?(d.entry*1.2/px-1)*100:d.pos===1?(d.entry*0.8/px-1)*100:null;
+      rows.push({c,d,px,pnl,pct:cost?pnl/cost*100:0,stop})}
+    $('demo').innerHTML=rows.map(r=>{const p=POS[String(r.d.pos)];return `<tr><td><b>${esc(r.c)}</b> <span class="tag ${p[1]}">${p[0]}</span></td><td class="num">${r.d.qty?esc(r.d.qty):'-'}</td><td class="num">${r.d.entry?esc(Number(r.d.entry).toPrecision(5)):'-'}</td><td class="num">${esc(r.px.toPrecision(5))}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pnl,3)):'-'}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pct,2))+'%':'-'}</td><td class="num">${r.stop==null?'-':esc(sg(r.stop,1))+'%'}</td></tr>`}).join('');
+    const pnl=(D.realized_usdt||0)+un;
+    $('demohead').innerHTML=`<span class="n num" style="color:${col(pnl)}">${esc(sg(pnl,2))} USDT</span><span class="s num" style="color:${col(pnl)}">≈ ${esc(sg(Math.round(pnl*krw)))}원 · ${esc(sg(pnl/D.budget_usdt*100,2))}%</span><span class="s mute">이번 달 ${esc(sg((pnl-(D.month_base_usdt||0))/D.budget_usdt*100,2))}%</span>`;
+    $('demonote').textContent=`운용 ${D.budget_usdt} USDT (코인당 ${(D.budget_usdt/coins.length).toFixed(0)}) · 실현 ${sg(D.realized_usdt||0,2)} · 평가 ${sg(un,2)} · 1 USDT = ${Math.round(krw).toLocaleString('ko-KR')}원 · 수수료 제외`;
   }
-  const cards=[];
-  if(demo)cards.push(['바이낸스 데모 (실주문)','var(--demo)',`${sg(demo.pnl,2)} USDT`,`≈ ${sg(Math.round(demo.pnl*krw))}원 (${sg(demo.pct,2)}%)`,demo.pnl,(demo.pnl-(S.demo.month_base_usdt||0))/S.demo.budget_usdt*100]);
-  const list=[...(pa5!=null?[['업비트 개선 50일 (주력)',pa5,'var(--u5)',pa5/monthBase('ua50')*100-100]]:[]),...(pa3!=null?[['업비트 개선 30일',pa3,'var(--u3)',pa3/monthBase('ua30')*100-100]]:[]),['업비트 매수만 (기존)',pul,'var(--up)',pul/monthBase('up_long')*100-100],['업비트 그냥 들고 있기',puh,'var(--hold)',puh/monthBase('up_hold')*100-100],['참고 · 바이낸스 양방향',pbn,'var(--bn)',pbn/monthBase('bn')*100-100],...(pbe!=null?[['참고 · 바이낸스 개선형 E',pbe,'var(--be)',pbe/monthBase('bn_e')*100-100]]:[])];
-  for(const [k,v,c,e] of list)
-    cards.push([k,c,won(v),`${sg(Math.round(v-start))}원 (${sg((v/start-1)*100,2)}%)`,v-start,e]);
-  const mlabel=`이번 달(${Number(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,7))}/1~)`;
-  $('cards').innerHTML=cards.map(([k,c,v,d,n,e])=>`<div class="card" style="--c:${c}"><div class="exp">${mlabel}<b style="color:${col(e)}">${esc(sg(e,2))}%</b></div><div class="k">${esc(k)}</div><div class="v num">${esc(v)}</div><div class="d num" style="color:${col(n)}">${esc(d)}</div></div>`).join('');
-  $('head').textContent=pa5!=null?`업비트 개선 50일 ${sg((pa5/start-1)*100,2)}% · 30일 ${sg((pa3/start-1)*100,2)}%`:`가상 장부 ${sg((pbn/start-1)*100,2)}%`;
-  $('budsec').hidden=$('demosec').hidden=!demo;
-  if(P.ua_start)$('uastart').textContent=`${P.ua_start}부터 각 50만원 (공매도 가능 가정으로 계산)`;
-  $('meta').textContent=`시세 기준 ${t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 포지션 기록 ${S.generated} · 가상매매 시작 ${P.start_date}${P.ua_start?' (업비트 개선형 '+P.ua_start+')':''}`;
-  if(demo){
-    $('demo').innerHTML=demo.rows.map(r=>{const p=POS[String(r.d.pos)];return `<tr><td><b>${esc(r.c)}</b></td><td><span class="tag ${p[1]}">${p[0]}</span></td><td class="num">${r.d.qty?esc(r.d.qty):'-'}</td><td class="num">${r.d.entry?esc(Number(r.d.entry).toPrecision(5)):'-'}</td><td class="num">${esc(r.px.toPrecision(5))}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pnl,3)):'-'}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pct,2))+'%':'-'}</td><td class="num">${r.stop==null?'-':esc(sg(r.stop,1))+'%'}</td></tr>`}).join('');
-    $('demonote').textContent=`운용 금액 ${S.demo.budget_usdt} USDT (코인당 ${(S.demo.budget_usdt/coins.length).toFixed(0)} USDT) · 실현 손익 ${sg(S.demo.realized_usdt||0,2)} USDT · 평가 손익 ${sg(demo.un,2)} USDT · 환산 1 USDT = ${Math.round(krw).toLocaleString('ko-KR')}원(업비트) · 수수료 제외`;
-  } else $('demo').innerHTML='<tr><td colspan="8">데모 계좌 기록이 아직 없습니다.</td></tr>';
+  $('demosec').hidden=$('budsec').hidden=!S.demo;
+  if(P.ua_start)$('uastart').textContent=`업비트 개선형은 ${P.ua_start}부터 각 50만원 (공매도 가능 가정으로 계산)`;
   if(P.bn_e_start)$('bestart').textContent=`${P.bn_e_start}에 바이낸스 양방향과 같은 상태에서 출발`;
-  draw(pbn,pul,puh,pbe,pa5,pa3);
+  $('meta').textContent=`포지션 기록 ${S.generated} · 가상매매 시작 ${P.start_date}${partial?' · 일부 시세는 직전 값':''}`;
+  $('dot').classList.remove('off');LT=t;tick();
+  draw(tot);
 }
+function tick(){if(!LT)return;const s=Math.max(0,Math.round((Date.now()-LT)/1000));$('ago').textContent=s<60?`${s}초 전 시세`:`${Math.round(s/60)}분 전 시세`}
+setInterval(tick,5000);
+
+function drawCoins(){
+  if(!cur||!S.paper.books[sel])return;const B=S.paper.books[sel];
+  $('cointitle').textContent=(sel==='ua50'?'50일선':'30일선')+' 장부 · 진입가 대비';
+  $('coins').innerHTML=cur.coins.map(c=>{const s=B[c],p=POS[String(s.pos)],v=val(s,cur.upx[c]);
+    const r=s.pos?(v/s.ec-1)*100:null;
+    return `<div class="coin"><div class="t"><b>${esc(c)}</b><span class="tag ${p[1]}">${p[0]}</span></div><div class="r num" style="color:${r==null?'var(--mute)':col(r)}">${r==null?'-':esc(sg(r,2))+'%'}</div><div class="s num">${esc(won(v))}</div></div>`}).join('');
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sel=b.dataset.b;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCoins()}));
 
 const svg=$('chart');let last=null;
-function draw(pbn,pul,puh,pbe,pa5,pa3){
-  if(pbn!==undefined) last=[pbn,pul,puh,pbe,pa5,pa3]; if(!S||!last) return;
-  const pts=[...(S.paper.daily||[]),{d:'지금',bn:last[0],up_long:last[1],up_hold:last[2],bn_e:last[3],ua50:last[4],ua30:last[5]}];
-  const W=svg.clientWidth,H=svg.clientHeight,L=W<520?8:58,R=10,T=10,Bm=26;
-  const keys=[['bn','var(--bn)'],['up_long','var(--up)'],['up_hold','var(--hold)'],['bn_e','var(--be)'],['ua50','var(--u5)'],['ua30','var(--u3)']];
-  const vs=pts.flatMap(p=>keys.map(k=>p[k[0]])).filter(v=>v!=null).concat(S.paper.start_krw);
-  let lo=Math.min(...vs),hi=Math.max(...vs);const m=(hi-lo)*.15||5000;lo-=m;hi+=m;
+const KEYS=[['up_hold','var(--hold)',1.5],['up_long','var(--up)',1.5],['bn','var(--bn)',1.5],['bn_e','var(--be)',1.5],['ua30','var(--u3)',2.5],['ua50','var(--u5)',3]];
+function draw(tot){
+  if(tot)last=tot;if(!S||!last)return;
+  const pts=[...(S.paper.daily||[]),{d:'지금',...last}];
+  $('legend').innerHTML=[...KEYS].reverse().filter(([k])=>pts.some(p=>p[k]!=null)).map(([k,c])=>`<span><i style="background:${c}"></i>${esc(BOOKS.find(b=>b[0]===k)[1])}</span>`).join('');
+  const W=svg.clientWidth,H=svg.clientHeight,L=W<520?34:52,R=8,T=8,Bm=22;
+  const vs=pts.flatMap(p=>KEYS.map(k=>p[k[0]])).filter(v=>v!=null).concat(S.paper.start_krw);
+  let lo=Math.min(...vs),hi=Math.max(...vs);const m=(hi-lo)*.12||5000;lo-=m;hi+=m;
   const x=i=>L+(pts.length<2?0:i*(W-L-R)/(pts.length-1)),y=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
-  let g='';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;if(W>=520)g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v/1000)}천</text>`}
-  g+=`<line x1="${L}" x2="${W-R}" y1="${y(S.paper.start_krw)}" y2="${y(S.paper.start_krw)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
-  for(const [k,c] of keys){const q=pts.map((p,i)=>[i,p[k]]).filter(z=>z[1]!=null);if(!q.length)continue;
-    g+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${q.map(([i,v])=>x(i)+','+y(v)).join(' ')}"/>`+q.map(([i,v])=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${c}"/>`).join('')}
+  let g='';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--faint)">${(v/10000).toFixed(1)}만</text>`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(S.paper.start_krw)}" y2="${y(S.paper.start_krw)}" stroke="var(--mute)" stroke-dasharray="3 4"/>`;
+  for(const [k,c,w] of KEYS){const q=pts.map((p,i)=>[i,p[k]]).filter(z=>z[1]!=null);if(!q.length)continue;
+    g+=`<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity="${w>2?1:.75}" points="${q.map(([i,v])=>x(i)+','+y(v)).join(' ')}"/>`;
+    const [li,lv]=q[q.length-1];g+=`<circle cx="${x(li)}" cy="${y(lv)}" r="${w>2?4:2.5}" fill="${c}"/>`}
   const step=Math.max(1,Math.ceil(pts.length/(W<520?3:7)));
-  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)g+=`<text x="${x(i)}" y="${H-7}" font-size="11" fill="var(--mute)" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${esc(String(p.d).slice(-5))}</text>`});
+  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)g+=`<text x="${x(i)}" y="${H-5}" font-size="10" fill="var(--faint)" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${esc(String(p.d).slice(-5).replace('-','/'))}</text>`});
   svg.innerHTML=g;
 }
-const ro=new ResizeObserver(()=>draw());ro.observe(svg);
-// ---- 운용 금액 설정 (settings.json, GitHub Contents API) ----
+new ResizeObserver(()=>draw()).observe(svg);
+// ---- 데모 운용 금액 설정 (settings.json, GitHub Contents API) ----
 const OWNER=location.hostname.split('.')[0], REPO=location.pathname.split('/').filter(Boolean)[0]||'coin-dashboard';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/settings.json`;
 const TK='coinbot_gh_token';
@@ -198,7 +322,7 @@ $('budsave').addEventListener('click',async()=>{
     const content=btoa(String.fromCharCode(...new TextEncoder().encode(body)));
     const p=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:`budget ${b} USDT`,content,...(sha?{sha}:{})})});
     if(!p.ok)throw new Error(p.status===401||p.status===403?'토큰 권한이 없어요('+p.status+').':'GitHub 오류 '+p.status);
-    want=b;m.textContent=`저장했습니다: ${b.toLocaleString('ko-KR')} USDT. PC가 다음 정각 5분에 가져가 반영합니다.`;showBud();
+    want=b;m.textContent=`저장했습니다: ${b.toLocaleString('ko-KR')} USDT. 봇이 다음 정각 5분에 가져가 반영합니다.`;showBud();
   }catch(e){m.textContent='저장 실패: '+e.message}
   finally{$('budsave').disabled=false}
 });
