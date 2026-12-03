@@ -47,7 +47,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px;
   <h2>운용 금액 바꾸기 (바이낸스 데모)</h2>
   <p class="note" id="budnow">불러오는 중…</p>
   <div class="bar"><input id="bud" type="number" inputmode="numeric" min="100" max="4500" step="10" aria-label="운용 금액 USDT"><span class="sub">USDT</span><button class="pri" id="budsave">저장</button></div>
-  <p class="note">100~4,500 USDT · 코인 10개에 똑같이 나눔 · BTC 공매도는 최소 주문 단위(0.001 BTC ≈ 60 USDT) 때문에 예산 650 USDT 이상일 때 가능 · PC가 매시 5분에 가져가 반영(이미 잡은 포지션은 그대로, 새로 들어가는 것부터 새 금액)</p>
+  <p class="note">100~4,500 USDT · 코인 10개에 똑같이 나눔 · 최소 주문 단위가 코인당 금액보다 크면 +30% 한도 안에서 최소 단위로 올려 주문 · PC가 매시 5분에 가져가 반영(이미 잡은 포지션은 그대로, 새로 들어가는 것부터 새 금액)</p>
   <p class="msg" id="budmsg"></p>
   <details id="tokbox"><summary>이 기기 연결 (처음 한 번만)</summary>
     <p class="note">저장하려면 이 기기에 GitHub 토큰을 한 번 넣어야 합니다. PC의 github_config.txt에 넣은 토큰과 같은 것(이 저장소만 쓰기 가능)을 붙여넣으세요. 토큰은 이 기기 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다(GitHub 제외).</p>
