@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>코인 자동매매 실시간 현황</title>
+<title>코인 자동매매 실시간 현황 (업비트)</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1420);--panel:light-dark(#f4f6f9,#171e2e);--ink:light-dark(#121722,#e7ebf3);--mute:light-dark(#5d6677,#97a1b5);--line:light-dark(#e2e6ee,#263049);--demo:#f0b90b;--bn:#2563eb;--up:#16a34a;--hold:light-dark(#8a93a3,#7c8698);--be:#9333ea;--neg:#dc2626;--pos:#16a34a}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1420);--panel:light-dark(#f4f6f9,#171e2e);--ink:light-dark(#121722,#e7ebf3);--mute:light-dark(#5d6677,#97a1b5);--line:light-dark(#e2e6ee,#263049);--demo:#f0b90b;--bn:#2563eb;--up:#16a34a;--hold:light-dark(#8a93a3,#7c8698);--be:#9333ea;--u5:#ea580c;--u3:#0d9488;--neg:#dc2626;--pos:#16a34a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(16px,3vw,36px) max(4vw,14px);max-width:1180px;margin:0 auto}
@@ -43,7 +43,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px;
   <div class="bar"><button id="rf">지금 시세로 새로고침</button><span class="sub" id="auto">30초마다 자동 갱신</span></div>
   <div class="cards" id="cards"></div>
 </section>
-<section class="band">
+<section class="band" id="budsec" hidden>
   <h2>운용 금액 바꾸기 (바이낸스 데모)</h2>
   <p class="note" id="budnow">불러오는 중…</p>
   <div class="bar"><input id="bud" type="number" inputmode="numeric" min="100" max="4500" step="10" aria-label="운용 금액 USDT"><span class="sub">USDT</span><button class="pri" id="budsave">저장</button></div>
@@ -54,16 +54,17 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px;
     <div class="bar"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub 토큰" style="flex:1"><button id="toksave">이 기기에 저장</button><button id="tokdel">연결 해제</button></div>
   </details>
 </section>
-<section class="band">
+<section class="band" id="demosec" hidden>
   <h2>바이낸스 데모 계좌 (실제 주문 · 가짜 돈)</h2>
   <table class="stack"><thead><tr><th>코인</th><th>포지션</th><th>수량</th><th>진입가</th><th>현재가</th><th>손익(USDT)</th><th>손익률</th><th>비상 손절까지</th></tr></thead><tbody id="demo"></tbody></table>
   <p class="note" id="demonote"></p>
 </section>
 <section class="band">
   <h2>가상매매 장부 추이 (일별)</h2>
-  <div class="legend"><span><i style="background:var(--bn)"></i>바이낸스 양방향</span><span><i style="background:var(--up)"></i>업비트 매수만</span><span><i style="background:var(--hold)"></i>업비트 들고 있기</span><span><i style="background:var(--be)"></i>개선형 E</span></div>
+  <div class="legend"><span><i style="background:var(--u5)"></i>업비트 개선 50일</span><span><i style="background:var(--u3)"></i>업비트 개선 30일</span><span><i style="background:var(--bn)"></i>바이낸스 양방향(참고)</span><span><i style="background:var(--up)"></i>업비트 매수만</span><span><i style="background:var(--hold)"></i>업비트 들고 있기</span><span><i style="background:var(--be)"></i>바이낸스 개선형 E(참고)</span></div>
   <div class="fig"><svg id="chart" role="img" aria-label="가상매매 일별 평가금액"></svg></div>
-  <p class="note">개선형 E: 같은 전략 + 매달 첫 판단 때 10개 코인 비중을 똑같이 다시 맞춤 + 알트코인은 BTC 추세와 같은 방향으로만 진입(BTC가 반대로 돌면 청산) · <span id="bestart"></span></p>
+  <p class="note"><b>업비트 개선형(주력)</b>: 업비트 현물 매수만 · 일봉 50일선(또는 30일선) 위로 올라서고 선이 오르면 매수, 아래로 내려가면 팔고 현금 · 매달 첫 판단 때 10개 코인 비중을 1/10로 다시 맞춤 · 알트코인은 BTC가 상승 추세일 때만 매수(BTC가 하락 추세로 돌면 정리) · 비상 손절 20% · 수수료 0.05% · <span id="uastart"></span></p>
+  <p class="note">참고 · 바이낸스 개선형 E: 같은 전략 + 매달 첫 판단 때 10개 코인 비중을 똑같이 다시 맞춤 + 알트코인은 BTC 추세와 같은 방향으로만 진입(BTC가 반대로 돌면 청산) · <span id="bestart"></span></p>
   <p class="note">전략: 일봉 50일선 양방향 추세매매 · 매수=현물 / 공매도=선물 1배 · 비상 손절 20% · 시세: 업비트·바이낸스 공개 시세(브라우저에서 직접 조회)</p>
 </section>
 <script>
@@ -78,6 +79,7 @@ const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash'
 function monthBase(k){
   const P=S.paper, ym=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7);
   if(String(P.start_date).slice(0,7)===ym) return P.start_krw;
+  if(k.startsWith('ua')&&String(P.ua_start).slice(0,7)===ym) return P.start_krw;
   const prev=(P.daily||[]).filter(r=>r.d<ym+'-01');
   const last=prev[prev.length-1];
   if(!last) return P.start_krw;
@@ -108,7 +110,7 @@ async function load(){
 function render(coins,upx,bpx,t){
   const P=S.paper, B=P.books, start=P.start_krw;
   const tot=(k,px)=>coins.reduce((a,c)=>a+val(B[k][c],px[c]),0);
-  const pbn=tot('bn',bpx), pul=tot('up_long',upx), puh=tot('up_hold',upx), pbe=B.bn_e?tot('bn_e',bpx):null;
+  const pbn=tot('bn',bpx), pul=tot('up_long',upx), puh=tot('up_hold',upx), pbe=B.bn_e?tot('bn_e',bpx):null, pa5=B.ua50?tot('ua50',upx):null, pa3=B.ua30?tot('ua30',upx):null;
   const krw=upx.USDT||1400;
   let demo=null;
   if(S.demo){
@@ -121,26 +123,29 @@ function render(coins,upx,bpx,t){
   }
   const cards=[];
   if(demo)cards.push(['바이낸스 데모 (실주문)','var(--demo)',`${sg(demo.pnl,2)} USDT`,`≈ ${sg(Math.round(demo.pnl*krw))}원 (${sg(demo.pct,2)}%)`,demo.pnl,(demo.pnl-(S.demo.month_base_usdt||0))/S.demo.budget_usdt*100]);
-  for(const [k,v,c,e] of [['가상 · 바이낸스 양방향',pbn,'var(--bn)',pbn/monthBase('bn')*100-100],...(pbe!=null?[['가상 · 개선형 E (매달 재조정+BTC 방향)',pbe,'var(--be)',pbe/monthBase('bn_e')*100-100]]:[]),['가상 · 업비트 매수만',pul,'var(--up)',pul/monthBase('up_long')*100-100],['가상 · 업비트 들고 있기',puh,'var(--hold)',puh/monthBase('up_hold')*100-100]])
+  const list=[...(pa5!=null?[['업비트 개선 50일 (주력)',pa5,'var(--u5)',pa5/monthBase('ua50')*100-100]]:[]),...(pa3!=null?[['업비트 개선 30일',pa3,'var(--u3)',pa3/monthBase('ua30')*100-100]]:[]),['업비트 매수만 (기존)',pul,'var(--up)',pul/monthBase('up_long')*100-100],['업비트 그냥 들고 있기',puh,'var(--hold)',puh/monthBase('up_hold')*100-100],['참고 · 바이낸스 양방향',pbn,'var(--bn)',pbn/monthBase('bn')*100-100],...(pbe!=null?[['참고 · 바이낸스 개선형 E',pbe,'var(--be)',pbe/monthBase('bn_e')*100-100]]:[])];
+  for(const [k,v,c,e] of list)
     cards.push([k,c,won(v),`${sg(Math.round(v-start))}원 (${sg((v/start-1)*100,2)}%)`,v-start,e]);
   const mlabel=`이번 달(${Number(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,7))}/1~)`;
   $('cards').innerHTML=cards.map(([k,c,v,d,n,e])=>`<div class="card" style="--c:${c}"><div class="exp">${mlabel}<b style="color:${col(e)}">${esc(sg(e,2))}%</b></div><div class="k">${esc(k)}</div><div class="v num">${esc(v)}</div><div class="d num" style="color:${col(n)}">${esc(d)}</div></div>`).join('');
-  $('head').textContent=demo?`데모 계좌 ${sg(demo.pct,2)}% · 가상 장부 ${sg((pbn/start-1)*100,2)}%`:`가상 장부 ${sg((pbn/start-1)*100,2)}%`;
-  $('meta').textContent=`시세 기준 ${t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 포지션 기록 ${S.generated} · 가상매매 시작 ${P.start_date}`;
+  $('head').textContent=pa5!=null?`업비트 개선 50일 ${sg((pa5/start-1)*100,2)}% · 30일 ${sg((pa3/start-1)*100,2)}%`:`가상 장부 ${sg((pbn/start-1)*100,2)}%`;
+  $('budsec').hidden=$('demosec').hidden=!demo;
+  if(P.ua_start)$('uastart').textContent=`${P.ua_start}에 각 50만원 현금으로 출발`;
+  $('meta').textContent=`시세 기준 ${t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 포지션 기록 ${S.generated} · 가상매매 시작 ${P.start_date}${P.ua_start?' (업비트 개선형 '+P.ua_start+')':''}`;
   if(demo){
     $('demo').innerHTML=demo.rows.map(r=>{const p=POS[String(r.d.pos)];return `<tr><td><b>${esc(r.c)}</b></td><td><span class="tag ${p[1]}">${p[0]}</span></td><td class="num">${r.d.qty?esc(r.d.qty):'-'}</td><td class="num">${r.d.entry?esc(Number(r.d.entry).toPrecision(5)):'-'}</td><td class="num">${esc(r.px.toPrecision(5))}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pnl,3)):'-'}</td><td class="num" style="color:${col(r.pnl)}">${r.d.pos?esc(sg(r.pct,2))+'%':'-'}</td><td class="num">${r.stop==null?'-':esc(sg(r.stop,1))+'%'}</td></tr>`}).join('');
     $('demonote').textContent=`운용 금액 ${S.demo.budget_usdt} USDT (코인당 ${(S.demo.budget_usdt/coins.length).toFixed(0)} USDT) · 실현 손익 ${sg(S.demo.realized_usdt||0,2)} USDT · 평가 손익 ${sg(demo.un,2)} USDT · 환산 1 USDT = ${Math.round(krw).toLocaleString('ko-KR')}원(업비트) · 수수료 제외`;
   } else $('demo').innerHTML='<tr><td colspan="8">데모 계좌 기록이 아직 없습니다.</td></tr>';
   if(P.bn_e_start)$('bestart').textContent=`${P.bn_e_start}에 바이낸스 양방향과 같은 상태에서 출발`;
-  draw(pbn,pul,puh,pbe);
+  draw(pbn,pul,puh,pbe,pa5,pa3);
 }
 
 const svg=$('chart');let last=null;
-function draw(pbn,pul,puh,pbe){
-  if(pbn!==undefined) last=[pbn,pul,puh,pbe]; if(!S||!last) return;
-  const pts=[...(S.paper.daily||[]),{d:'지금',bn:last[0],up_long:last[1],up_hold:last[2],bn_e:last[3]}];
+function draw(pbn,pul,puh,pbe,pa5,pa3){
+  if(pbn!==undefined) last=[pbn,pul,puh,pbe,pa5,pa3]; if(!S||!last) return;
+  const pts=[...(S.paper.daily||[]),{d:'지금',bn:last[0],up_long:last[1],up_hold:last[2],bn_e:last[3],ua50:last[4],ua30:last[5]}];
   const W=svg.clientWidth,H=svg.clientHeight,L=W<520?8:58,R=10,T=10,Bm=26;
-  const keys=[['bn','var(--bn)'],['up_long','var(--up)'],['up_hold','var(--hold)'],['bn_e','var(--be)']];
+  const keys=[['bn','var(--bn)'],['up_long','var(--up)'],['up_hold','var(--hold)'],['bn_e','var(--be)'],['ua50','var(--u5)'],['ua30','var(--u3)']];
   const vs=pts.flatMap(p=>keys.map(k=>p[k[0]])).filter(v=>v!=null).concat(S.paper.start_krw);
   let lo=Math.min(...vs),hi=Math.max(...vs);const m=(hi-lo)*.15||5000;lo-=m;hi+=m;
   const x=i=>L+(pts.length<2?0:i*(W-L-R)/(pts.length-1)),y=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
