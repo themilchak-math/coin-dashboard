@@ -102,7 +102,7 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
 </div></header>
 <main class="wrap">
   <div class="hero">
-    <div class="eyebrow"><span class="pill">주력 · 실전 방식</span><span id="hname">업비트 잠금 30일</span></div>
+    <div class="eyebrow"><span class="pill">주력 · 실전 방식</span><span id="hname">업비트 빠른잠금 30일</span></div>
     <div class="big num" id="hval">-</div>
     <div class="chg num" id="hchg">&nbsp;</div>
     <div class="trail" id="htrail"></div>
@@ -115,7 +115,7 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
 
   <section>
     <h2>코인별 포지션 <small id="cointitle"></small>
-      <span class="seg" role="group" aria-label="장부 선택"><button aria-pressed="true" data-b="ul30">주력</button><button aria-pressed="false" data-b="ul30f">빠른잠금</button><button aria-pressed="false" data-b="ua30">개선30</button><button aria-pressed="false" data-b="ul50">잠금50</button><button aria-pressed="false" data-b="ua50">개선50</button></span></h2>
+      <span class="seg" role="group" aria-label="장부 선택"><button aria-pressed="true" data-b="ul30f">주력</button><button aria-pressed="false" data-b="ul30">잠금30</button><button aria-pressed="false" data-b="ua30">개선30</button><button aria-pressed="false" data-b="ul50">잠금50</button><button aria-pressed="false" data-b="ua50">개선50</button></span></h2>
     <div class="coins" id="coins"></div>
   </section>
 
@@ -143,12 +143,12 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
   <section>
     <details class="box"><summary>전략 설명</summary><div class="in">
       <ul class="rules">
-        <li><b style="color:var(--l3)">주력 = 업비트 잠금 30일</b> (12/5 대화로 정한 실전 방식): 아래 개선형 규칙을 30일선으로 쓰고, 코인 하나가 처음 진입가 대비 +30% 벌면 잠금 시작 → 그 뒤 가장 좋았던 가격에서 8% 되돌리면 정리해 수익 확정 (매시간). 백테스트 2018~ 연 +70%/최대낙폭 −36%, 2025~ +62%/−30%</li>
+        <li><b style="color:var(--l3)">주력 = 업비트 빠른잠금 30일</b> (12/6 대화로 정한 실전 방식): 아래 개선형 규칙을 30일선으로 쓰고, 코인 하나가 처음 진입가 대비 +20% 벌면 잠금 시작 → 그 뒤 가장 좋았던 가격에서 10% 되돌리면 정리해 수익 확정 (매시간). 백테스트 2018~ 연 +65%/최대낙폭 −32%, 2025~ +68%/−30%. 12/1부터 적용했다고 가정해 계산</li>
         <li><b style="color:var(--ink)">업비트 개선형</b>: 일봉 50일선(또는 30일선) 위+상승이면 현물 매수, 아래+하락이면 코인빌리기로 빌려 매도(공매도 1배), 반대편으로 넘어가면 정리</li>
         <li>매달 첫 판단 때 10개 코인 비중을 1/10로 다시 맞춤</li>
         <li>알트코인은 BTC 추세와 같은 방향으로만, BTC가 반대로 돌면 정리</li>
         <li>비상 손절 20% (매시간 확인)</li>
-        <li>빠른잠금 30일 (12/6 추가, 비교용): 주력과 같고 +20% 벌면 잠금, 최고점에서 10% 되돌리면 정리. 백테스트 2018~ +65%/−32%, 2025~ +68%/−30%</li>
+        <li>잠금 30일 (12/5~12/6 주력, 비교용): +30% 벌면 잠금, 최고점에서 8% 되돌리면 정리. 백테스트 2018~ +70%/−36%, 2025~ +62%/−30%</li>
         <li>잠금형 장부는 12/5 추가, 12/1부터 개선형과 같은 상태로 소급 계산</li>
         <li>수수료 0.05% · 빌리기 비용 하루 0.03% + 30일마다 재대여 0.25% 가정 (실제 조건은 계정에서 확인 전)</li>
         <li id="uastart"></li>
@@ -177,10 +177,10 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const sg=(n,d=0)=>(n>=0?'+':'')+n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const col=n=>n>0?'var(--pos)':n<0?'var(--neg)':'var(--mute)';
 const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash']};
-const MAIN='ul30';
+const MAIN='ul30f';
 const BOOKS=[ // [키, 이름, 설명, 색, 묶음]
-  ['ul30','업비트 잠금 30일','실전 방식 · 30일선 + 수익 잠금','var(--l3)','주력'],
-  ['ul30f','업비트 빠른잠금 30일','가장 가까운 대안 · +20% 잠금, 10% 되돌림','var(--fl)','비교'],
+  ['ul30f','업비트 빠른잠금 30일','실전 방식 · 30일선 + 수익 잠금 (+20% 잠금, 10% 되돌림)','var(--l3)','주력'],
+  ['ul30','업비트 잠금 30일','이전 주력 · +30% 잠금, 8% 되돌림','var(--fl)','비교'],
   ['ua30','업비트 개선 30일','주력에서 잠금만 뺀 것','var(--u3)','비교'],
   ['ul50','업비트 잠금 50일','50일선 + 수익 잠금','var(--l5)','비교'],
   ['ua50','업비트 개선 50일','50일선 · 잠금 없음','var(--u5)','비교'],
@@ -225,23 +225,17 @@ function render(coins,upx,bpx,t,partial){
   const tot={};for(const [k] of BOOKS)if(B[k])tot[k]=coins.reduce((a,c)=>a+val(B[k][c],pxOf(k)[c]),0);
   const mon=k=>tot[k]/monthBase(k)*100-100, all=k=>(tot[k]/start-1)*100;
   const mm=Number(kstYM().slice(5,7));
-  // 히어로: 실제로 주력을 따라간 금액 (주력이 바뀐 시각 가격 기준으로 이어서 계산)
-  const H=(P.main_hist||[]).filter(h=>tot[h.book]!=null);
-  const main=H.length?H[H.length-1].book:(tot[MAIN]!=null?MAIN:'ua30');
-  const seg=H.length?H[H.length-1]:{book:main,base:start,book_base:start,since:P.ua_start};
-  const track=seg.base*tot[main]/seg.book_base, tAll=(track/start-1)*100;
-  const fmtT=t=>String(t||'').slice(5,16).replace('-','/');
+  // 히어로: 주력 방식을 12/1부터 적용했다고 가정한 금액 (현재 시세 기준)
+  const main=tot[MAIN]!=null?MAIN:tot.ul30!=null?'ul30':'ua30';
+  const tAll=all(main);
   $('hname').textContent=BOOKS.find(b=>b[0]===main)[1]+' · 50만원 출발';
-  $('hval').textContent=won(track);
-  $('hchg').innerHTML=`<span style="color:${col(tAll)}">${esc(sg(Math.round(track-start)))}원 · ${esc(sg(tAll,2))}%</span>`;
-  $('htrail').innerHTML=H.length>1?'주력 기록: '+H.map(h=>`<b>${esc(fmtT(h.since))}~</b> ${esc(BOOKS.find(b=>b[0]===h.book)[1])}`).join(' → ')+' · 바뀐 시각 가격 기준으로 이어서 계산':'';
+  $('hval').textContent=won(tot[main]);
+  $('hchg').innerHTML=`<span style="color:${col(tAll)}">${esc(sg(Math.round(tot[main]-start)))}원 · ${esc(sg(tAll,2))}%</span>`;
+  $('htrail').textContent=`${String(P.ua_start||P.start_date).slice(5).replace('-','/')}부터 이 방식으로 돌렸다고 가정한 금액 · 지금 시세 기준`;
   $('mlab').textContent=`이번 달 (${mm}/1~)`;
-  const allThisMonth=String(P.ua_start||P.start_date).slice(0,7)===kstYM();
-  const tMon=allThisMonth?tAll:mon(main);
-  $('hmon').innerHTML=`<span style="color:${col(tMon)}">${esc(sg(tMon,2))}%</span>`;
-  const gSince=(tot[main]/seg.book_base-1)*100;
-  $('h30l').textContent=`적용 후 (${fmtT(seg.since).slice(0,5)}~)`;
-  $('h30').innerHTML=`<span style="color:${col(gSince)}">${esc(sg(Math.round(track-seg.base)))}원</span><div style="font-size:13px;color:${col(gSince)}">${esc(sg(gSince,2))}%</div>`;
+  $('hmon').innerHTML=`<span style="color:${col(mon(main))}">${esc(sg(mon(main),2))}%</span>`;
+  $('h30l').textContent='잠금 없었다면';
+  $('h30').innerHTML=tot.ua30!=null?`<span style="color:${col(all('ua30'))}">${esc(sg(all('ua30'),2))}%</span>`:'-';
   const nl=coins.filter(c=>B[main][c].armed).length;
   const cnt={'1':0,'-1':0,'0':0};coins.forEach(c=>cnt[String(B[main][c].pos)]++);
   $('hpos').innerHTML=[cnt['-1']&&`<span style="color:#8fb0ff">공매도 ${cnt['-1']}</span>`,cnt['1']&&`<span style="color:var(--pos)">매수 ${cnt['1']}</span>`,cnt['0']&&`<span class="mute">현금 ${cnt['0']}</span>`,nl&&`<span style="color:var(--l3)">잠금 ${nl}</span>`].filter(Boolean).join(' <span class="mute">·</span> ');
@@ -281,7 +275,7 @@ setInterval(tick,5000);
 function drawCoins(){
   if(cur&&!S.paper.books[sel]&&S.paper.books.ua30)sel='ua30';
   if(!cur||!S.paper.books[sel])return;const B=S.paper.books[sel];
-  $('cointitle').textContent={ua50:'개선 50일',ua30:'개선 30일',ul50:'잠금 50일',ul30:'주력(잠금 30일)',ul30f:'빠른잠금 30일'}[sel]+' 장부 · 처음 진입가 대비';
+  $('cointitle').textContent={ua50:'개선 50일',ua30:'개선 30일',ul50:'잠금 50일',ul30:'잠금 30일',ul30f:'주력(빠른잠금 30일)'}[sel]+' 장부 · 처음 진입가 대비';
   $('coins').innerHTML=cur.coins.map(c=>{const s=B[c],p=POS[String(s.pos)],v=val(s,cur.upx[c]);
     const base=s.lep||s.ep, r=s.pos?s.pos*(cur.upx[c]/base-1)*100:null;
     const lk=s.armed?`<span class="tag lock">잠금</span>`:'';
@@ -290,7 +284,7 @@ function drawCoins(){
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sel=b.dataset.b;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCoins()}));
 
 const svg=$('chart');let last=null;
-const KEYS=[['up_hold','var(--hold)',1.5],['up_long','var(--up)',1.5],['bn','var(--bn)',1.5],['bn_e','var(--be)',1.5],['ua50','var(--u5)',1.8],['ul50','var(--l5)',1.8],['ua30','var(--u3)',2.2],['ul30f','var(--fl)',2.2],['ul30','var(--l3)',3.2]];
+const KEYS=[['up_hold','var(--hold)',1.5],['up_long','var(--up)',1.5],['bn','var(--bn)',1.5],['bn_e','var(--be)',1.5],['ua50','var(--u5)',1.8],['ul50','var(--l5)',1.8],['ua30','var(--u3)',2.2],['ul30','var(--fl)',2.2],['ul30f','var(--l3)',3.2]];
 function draw(tot){
   if(tot)last=tot;if(!S||!last)return;
   const pts=[...(S.paper.daily||[]),{d:'지금',...last}];
