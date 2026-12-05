@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0f19;--panel:#131a28;--panel2:#182133;--ink:#eef1f7;--mute:#8d97ab;--faint:#5c667b;--line:#222c40;
---gold:#f0b428;--demo:#f0b90b;--bn:#4f7cff;--up:#22c55e;--hold:#8a93a3;--be:#a855f7;--u5:#ff7a29;--u3:#14b8a6;--l5:#f472b6;--l3:#facc15;--neg:#ff5c5c;--pos:#2fd47a}
+--gold:#f0b428;--demo:#f0b90b;--bn:#4f7cff;--up:#22c55e;--hold:#8a93a3;--be:#a855f7;--u5:#ff7a29;--u3:#14b8a6;--l5:#f472b6;--l3:#facc15;--fl:#38bdf8;--neg:#ff5c5c;--pos:#2fd47a}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
@@ -115,7 +115,7 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
 
   <section>
     <h2>코인별 포지션 <small id="cointitle"></small>
-      <span class="seg" role="group" aria-label="장부 선택"><button aria-pressed="true" data-b="ul30">주력</button><button aria-pressed="false" data-b="ua30">개선30</button><button aria-pressed="false" data-b="ul50">잠금50</button><button aria-pressed="false" data-b="ua50">개선50</button></span></h2>
+      <span class="seg" role="group" aria-label="장부 선택"><button aria-pressed="true" data-b="ul30">주력</button><button aria-pressed="false" data-b="ul30f">빠른잠금</button><button aria-pressed="false" data-b="ua30">개선30</button><button aria-pressed="false" data-b="ul50">잠금50</button><button aria-pressed="false" data-b="ua50">개선50</button></span></h2>
     <div class="coins" id="coins"></div>
   </section>
 
@@ -148,6 +148,7 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
         <li>매달 첫 판단 때 10개 코인 비중을 1/10로 다시 맞춤</li>
         <li>알트코인은 BTC 추세와 같은 방향으로만, BTC가 반대로 돌면 정리</li>
         <li>비상 손절 20% (매시간 확인)</li>
+        <li>빠른잠금 30일 (12/6 추가, 비교용): 주력과 같고 +20% 벌면 잠금, 최고점에서 10% 되돌리면 정리. 백테스트 2018~ +65%/−32%, 2025~ +68%/−30%</li>
         <li>잠금형 장부는 12/5 추가, 12/1부터 개선형과 같은 상태로 소급 계산</li>
         <li>수수료 0.05% · 빌리기 비용 하루 0.03% + 30일마다 재대여 0.25% 가정 (실제 조건은 계정에서 확인 전)</li>
         <li id="uastart"></li>
@@ -179,6 +180,7 @@ const POS={'-1':['공매도','short'],'1':['매수','long'],'0':['현금','cash'
 const MAIN='ul30';
 const BOOKS=[ // [키, 이름, 설명, 색, 묶음]
   ['ul30','업비트 잠금 30일','실전 방식 · 30일선 + 수익 잠금','var(--l3)','주력'],
+  ['ul30f','업비트 빠른잠금 30일','가장 가까운 대안 · +20% 잠금, 10% 되돌림','var(--fl)','비교'],
   ['ua30','업비트 개선 30일','주력에서 잠금만 뺀 것','var(--u3)','비교'],
   ['ul50','업비트 잠금 50일','50일선 + 수익 잠금','var(--l5)','비교'],
   ['ua50','업비트 개선 50일','50일선 · 잠금 없음','var(--u5)','비교'],
@@ -279,7 +281,7 @@ setInterval(tick,5000);
 function drawCoins(){
   if(cur&&!S.paper.books[sel]&&S.paper.books.ua30)sel='ua30';
   if(!cur||!S.paper.books[sel])return;const B=S.paper.books[sel];
-  $('cointitle').textContent={ua50:'개선 50일',ua30:'개선 30일',ul50:'잠금 50일',ul30:'주력(잠금 30일)'}[sel]+' 장부 · 처음 진입가 대비';
+  $('cointitle').textContent={ua50:'개선 50일',ua30:'개선 30일',ul50:'잠금 50일',ul30:'주력(잠금 30일)',ul30f:'빠른잠금 30일'}[sel]+' 장부 · 처음 진입가 대비';
   $('coins').innerHTML=cur.coins.map(c=>{const s=B[c],p=POS[String(s.pos)],v=val(s,cur.upx[c]);
     const base=s.lep||s.ep, r=s.pos?s.pos*(cur.upx[c]/base-1)*100:null;
     const lk=s.armed?`<span class="tag lock">잠금</span>`:'';
@@ -288,7 +290,7 @@ function drawCoins(){
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sel=b.dataset.b;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCoins()}));
 
 const svg=$('chart');let last=null;
-const KEYS=[['up_hold','var(--hold)',1.5],['up_long','var(--up)',1.5],['bn','var(--bn)',1.5],['bn_e','var(--be)',1.5],['ua50','var(--u5)',1.8],['ul50','var(--l5)',1.8],['ua30','var(--u3)',2.2],['ul30','var(--l3)',3.2]];
+const KEYS=[['up_hold','var(--hold)',1.5],['up_long','var(--up)',1.5],['bn','var(--bn)',1.5],['bn_e','var(--be)',1.5],['ua50','var(--u5)',1.8],['ul50','var(--l5)',1.8],['ua30','var(--u3)',2.2],['ul30f','var(--fl)',2.2],['ul30','var(--l3)',3.2]];
 function draw(tot){
   if(tot)last=tot;if(!S||!last)return;
   const pts=[...(S.paper.daily||[]),{d:'지금',...last}];
