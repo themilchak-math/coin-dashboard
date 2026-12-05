@@ -32,6 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--l3) 18%,transparent);color:var(--l3)}
 .big{font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;line-height:1.1}
 .chg{font-size:17px;font-weight:600}
+.trail{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.6}.trail b{color:var(--ink);font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .stat{background:color-mix(in srgb,var(--bg) 45%,transparent);border-radius:14px;padding:12px 14px}
 .stat .l{font-size:12px;color:var(--mute)}.stat .n{font-size:18px;font-weight:600;margin-top:2px}
@@ -104,9 +105,10 @@ footer{margin:28px 0 36px;font-size:12px;color:var(--faint);text-align:center}
     <div class="eyebrow"><span class="pill">주력 · 실전 방식</span><span id="hname">업비트 잠금 30일</span></div>
     <div class="big num" id="hval">-</div>
     <div class="chg num" id="hchg">&nbsp;</div>
+    <div class="trail" id="htrail"></div>
     <div class="stats">
       <div class="stat"><div class="l" id="mlab">이번 달</div><div class="n num" id="hmon">-</div></div>
-      <div class="stat"><div class="l">잠금 없었다면</div><div class="n num" id="h30">-</div></div>
+      <div class="stat"><div class="l" id="h30l">지금 방식 적용 후</div><div class="n num" id="h30">-</div></div>
       <div class="stat"><div class="l">포지션</div><div class="n" id="hpos">-</div></div>
     </div>
   </div>
@@ -221,14 +223,23 @@ function render(coins,upx,bpx,t,partial){
   const tot={};for(const [k] of BOOKS)if(B[k])tot[k]=coins.reduce((a,c)=>a+val(B[k][c],pxOf(k)[c]),0);
   const mon=k=>tot[k]/monthBase(k)*100-100, all=k=>(tot[k]/start-1)*100;
   const mm=Number(kstYM().slice(5,7));
-  // 히어로
-  const main=tot[MAIN]!=null?MAIN:tot.ua30!=null?'ua30':'bn';
+  // 히어로: 실제로 주력을 따라간 금액 (주력이 바뀐 시각 가격 기준으로 이어서 계산)
+  const H=(P.main_hist||[]).filter(h=>tot[h.book]!=null);
+  const main=H.length?H[H.length-1].book:(tot[MAIN]!=null?MAIN:'ua30');
+  const seg=H.length?H[H.length-1]:{book:main,base:start,book_base:start,since:P.ua_start};
+  const track=seg.base*tot[main]/seg.book_base, tAll=(track/start-1)*100;
+  const fmtT=t=>String(t||'').slice(5,16).replace('-','/');
   $('hname').textContent=BOOKS.find(b=>b[0]===main)[1]+' · 50만원 출발';
-  $('hval').textContent=won(tot[main]);
-  $('hchg').innerHTML=`<span style="color:${col(all(main))}">${esc(sg(Math.round(tot[main]-start)))}원 · ${esc(sg(all(main),2))}%</span>`;
+  $('hval').textContent=won(track);
+  $('hchg').innerHTML=`<span style="color:${col(tAll)}">${esc(sg(Math.round(track-start)))}원 · ${esc(sg(tAll,2))}%</span>`;
+  $('htrail').innerHTML=H.length>1?'주력 기록: '+H.map(h=>`<b>${esc(fmtT(h.since))}~</b> ${esc(BOOKS.find(b=>b[0]===h.book)[1])}`).join(' → ')+' · 바뀐 시각 가격 기준으로 이어서 계산':'';
   $('mlab').textContent=`이번 달 (${mm}/1~)`;
-  $('hmon').innerHTML=`<span style="color:${col(mon(main))}">${esc(sg(mon(main),2))}%</span>`;
-  $('h30').innerHTML=tot.ua30!=null?`<span style="color:${col(all('ua30'))}">${esc(sg(all('ua30'),2))}%</span>`:'-';
+  const allThisMonth=String(P.ua_start||P.start_date).slice(0,7)===kstYM();
+  const tMon=allThisMonth?tAll:mon(main);
+  $('hmon').innerHTML=`<span style="color:${col(tMon)}">${esc(sg(tMon,2))}%</span>`;
+  const gSince=(tot[main]/seg.book_base-1)*100;
+  $('h30l').textContent=`적용 후 (${fmtT(seg.since).slice(0,5)}~)`;
+  $('h30').innerHTML=`<span style="color:${col(gSince)}">${esc(sg(Math.round(track-seg.base)))}원</span><div style="font-size:13px;color:${col(gSince)}">${esc(sg(gSince,2))}%</div>`;
   const nl=coins.filter(c=>B[main][c].armed).length;
   const cnt={'1':0,'-1':0,'0':0};coins.forEach(c=>cnt[String(B[main][c].pos)]++);
   $('hpos').innerHTML=[cnt['-1']&&`<span style="color:#8fb0ff">공매도 ${cnt['-1']}</span>`,cnt['1']&&`<span style="color:var(--pos)">매수 ${cnt['1']}</span>`,cnt['0']&&`<span class="mute">현금 ${cnt['0']}</span>`,nl&&`<span style="color:var(--l3)">잠금 ${nl}</span>`].filter(Boolean).join(' <span class="mute">·</span> ');
